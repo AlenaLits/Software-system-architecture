@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+
+actor "Покупатель\nSH-01" as buyer
+actor "Организатор\nSH-02" as organizer
+actor "Оператор\nSH-03" as operator
+
+actor "Платёжный сервис\nSH-04" as pay
+actor "Билетная площадка\nSH-05" as marketplace
+actor "Мессенджер\nSH-06" as messenger
+
+rectangle "Система продажи билетов на концерты" {
+  usecase "UC-01 [FR-01]\nПросмотреть концерты" as uc01
+  usecase "UC-02 [FR-02]\nПосмотреть доступные места" as uc02
+  usecase "UC-03 [FR-03]\nЗарезервировать место" as uc03
+  usecase "UC-04 [FR-04]\nОплатить заказ" as uc04
+  usecase "UC-05 [FR-05]\nПолучить электронный билет" as uc05
+  usecase "UC-06 [FR-06]\nВернуть билет" as uc06
+  usecase "UC-07 [FR-07]\nОпубликовать концерт" as uc07
+  usecase "UC-08 [FR-08]\nСинхронизировать остатки" as uc08
+  usecase "UC-09 [FR-09]\nОформить подписку" as uc09
+  usecase "UC-10 [FR-10]\nУказать предпочтения" as uc10
+  usecase "UC-11 [FR-11]\nПолучить уведомление" as uc11
+  usecase "UC-12 [FR-12]\nПосмотреть сводку продаж" as uc12
+}
+
+buyer -- uc01
+buyer -- uc02
+buyer -- uc03
+buyer -- uc04
+buyer -- uc05
+buyer -- uc06
+buyer -- uc09
+buyer -- uc10
+buyer -- uc11
+
+organizer -- uc07
+organizer -- uc12
+
+operator -- uc02
+operator -- uc08
+operator -- uc12
+
+pay -- uc04
+pay -- uc06
+
+marketplace -- uc03
+marketplace -- uc08
+
+messenger -- uc11
+
+uc05 .> uc04 : <<include>>
+uc03 .> uc02 : <<include>>
+uc10 .> uc09 : <<extend>>
+
+@enduml
