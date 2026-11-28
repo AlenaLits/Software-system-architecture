@@ -1,0 +1,29 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+LAYOUT_LEFT_RIGHT()
+ContainerDb(db, "Основная БД", "PostgreSQL 16")
+ContainerDb(queue, "Очередь", "Redis 7 / BullMQ")
+System_Ext(messenger, "Партнёрский мессенджер")
+Container_Boundary(worker,"Notification Worker [Container: Worker] Node.js") {
+ Component(consumer,"NotificationJobConsumer","[Component] BullMQ Processor","FR-11")
+ Component(priority,"PriorityScheduler","[Component] TypeScript Service","FR-11")
+ Component(matcher,"PreferenceMatcher","[Component] Domain Service","FR-10,11")
+ Component(subrepo,"SubscriptionRepository","[Component] TypeORM","FR-09,10")
+ Component(sender,"MessengerDeliveryService","[Component] TypeScript Service","FR-11")
+ Component(adapter,"MessengerApiAdapter","[Component] HTTP Client","FR-11")
+ Component(retry,"RetryAndDedupPolicy","[Component] TypeScript Service","Идемпотентность")
+ Component(status,"DeliveryStatusRepository","[Component] TypeORM","Статус доставки")
+}
+Rel(queue,consumer,"Задания","BullMQ/RESP")
+Rel(consumer,priority,"Планирование","in-process")
+Rel(priority,matcher,"Сегментация","in-process")
+Rel(matcher,subrepo,"Предпочтения","in-process")
+Rel(subrepo,db,"Подписки","SQL/TCP")
+Rel(priority,sender,"Приоритетная отправка","in-process")
+Rel(sender,retry,"Дедупликация","in-process")
+Rel(retry,status,"Ключ доставки","in-process")
+Rel(sender,adapter,"Отправка","in-process")
+Rel(adapter,messenger,"Уведомление","HTTPS/REST")
+Rel(sender,status,"Результат","in-process")
+Rel(status,db,"Статусы","SQL/TCP")
+@enduml

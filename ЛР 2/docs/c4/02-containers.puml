@@ -1,0 +1,24 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_LEFT_RIGHT()
+System_Ext(payment, "Платёжный провайдер")
+System_Ext(partner, "Билетные площадки")
+System_Ext(messenger, "Партнёрский мессенджер")
+System_Boundary(core, "[System] Билетная платформа") {
+ Container(spa, "Web SPA", "[Container: SPA] React + Vite", "Каталог, места и кабинет")
+ Container(api, "Ticket API", "[Container: API] NestJS / Node.js", "Резервы, билеты, оплата")
+ Container(worker, "Notification Worker", "[Container: Worker] Node.js + BullMQ", "Приоритетные оповещения")
+ ContainerDb(db, "Основная БД", "[Container: Database] PostgreSQL 16", "Концерты, места, заказы")
+ ContainerDb(redis, "Очередь / кэш", "[Container: Queue/Cache] Redis 7", "Задания и кэш")
+}
+Rel(spa,api,"Операции пользователя","HTTPS/REST")
+Rel(partner,api,"Резерв и покупка","HTTPS/REST")
+Rel(api,partner,"Статусы мест","HTTPS/webhook")
+Rel(api,db,"Транзакции","SQL/TCP")
+Rel(api,redis,"Кэш и задания","RESP/TCP")
+Rel(worker,redis,"Получение заданий","RESP/TCP")
+Rel(worker,db,"Подписки и статусы","SQL/TCP")
+Rel(api,payment,"Оплата и возвраты","HTTPS/REST")
+Rel(payment,api,"Результаты операций","HTTPS/webhook")
+Rel(worker,messenger,"Отправка уведомлений","HTTPS/REST")
+@enduml

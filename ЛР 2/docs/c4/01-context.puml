@@ -1,0 +1,19 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_LEFT_RIGHT()
+Person(buyer, "Покупатель", "Выбор, покупка, возврат и подписка")
+Person(organizer, "Организатор", "Публикация и аналитика")
+Person(operator, "Оператор", "Контроль продаж и остатков")
+System(core, "[System] Система продажи билетов", "Единый билетный фонд, заказы и подписки")
+System_Ext(payment, "Платёжный провайдер", "Оплаты и возвраты")
+System_Ext(partner, "Билетные площадки", "Партнёрские каналы продаж")
+System_Ext(messenger, "Партнёрский мессенджер", "Приоритетные оповещения")
+Rel(buyer,core,"Покупка, возврат, подписка","HTTPS")
+Rel(organizer,core,"Публикация и отчёты","HTTPS")
+Rel(operator,core,"Контроль остатков","HTTPS")
+Rel(core,payment,"Оплата, возврат","HTTPS/REST")
+Rel(payment,core,"Статусы платежей","HTTPS/webhook")
+Rel(partner,core,"Резерв и продажа","HTTPS/REST")
+Rel(core,partner,"Статусы мест","HTTPS/webhook")
+Rel(core,messenger,"Оповещения","HTTPS/REST")
+@enduml
