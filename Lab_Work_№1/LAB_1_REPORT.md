@@ -6,7 +6,7 @@
 | **Группа** | РИС-23-4 |
 | **Вариант** | №5 - Сайт продажи билетов на концерты с высокой нагрузкой |
 | **Постановка задачи** | Вариант №5 из файла «Возможные варианты.docx» (ссылка на файл в репозитории: [README.md](../README.md) |
-| **Репозиторий** | [ссылка на GitHub]([https://github.com/AlenaLits/Software-system-architecture.git](https://github.com/AlenaLits/Software-system-architecture/tree/main/Lab_Work_№1)) |
+| **Репозиторий** | [ссылка на GitHub](https://github.com/AlenaLits/Software-system-architecture/tree/main/Lab_Work_№1) |
 | **Дата сдачи** | 28.11.2026 |
 
 **Тема:** Анализ предметной области и формулирование требований к программной системе.
