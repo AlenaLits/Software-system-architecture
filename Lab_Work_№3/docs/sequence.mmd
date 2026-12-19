@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor Buyer as Покупатель
+    participant Web as Web SPA
+    participant API as TicketController
+    participant Service as BookingService
+    participant Policy as SeatInventoryPolicy
+    participant TTL as FixedTenMinuteTtlPolicy
+    participant Repo as PgTicketRepository
+    participant DB as PostgreSQL
+
+    Buyer->>Web: Выбрать место(concertId, seatId)
+    Web->>API: POST /reservations {concertId, seatId, buyerId}
+    API->>Service: reserveSeat({concertId, seatId, buyerId})
+
+    Service->>Policy: validateIdentifiers(concertId, seatId, buyerId)
+    Policy-->>Service: void / INVALID_REQUEST
+
+    Service->>TTL: expiresAt(now)
+    TTL-->>Service: Date (+10 минут)
+
+    Service->>Repo: reserveAtomically({concertId, seatId, buyerId, expiresAt})
+
+    Repo->>DB: BEGIN
+    DB-->>Repo: OK
+
+    Repo->>DB: UPDATE seats WHERE status=free OR expired RETURNING id
+    DB-->>Repo: rowCount (0 или 1)
+
+    alt Место свободно (rowCount=1)
+        Repo->>DB: UPDATE expired reservations
+        DB-->>Repo: OK
+
+        Repo->>DB: INSERT reservation RETURNING id
+        DB-->>Repo: reservationId
+
+        Repo->>DB: UPDATE seats SET active_reservation_id
+        DB-->>Repo: OK
+
+        Repo->>DB: COMMIT
+        DB-->>Repo: OK
+
+        Repo-->>Service: Reservation
+        Service-->>API: Reservation
+        API-->>Web: 201 {reservationId, expiresAt}
+        Web-->>Buyer: Подтверждение резерва (10 минут)
+
+    else Место занято (rowCount=0)
+        Repo->>DB: ROLLBACK
+        DB-->>Repo: OK
+
+        Repo-->>Service: null
+        Service-->>API: ReservationError(SEAT_UNAVAILABLE)
+        API-->>Web: 409 {error: SEAT_UNAVAILABLE}
+        Web-->>Buyer: Выберите другое место
+    end

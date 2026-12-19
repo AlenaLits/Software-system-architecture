@@ -1,0 +1,4 @@
+{
+  "name": "concert-ticket-lab-3", "version": "1.0.0", "private": true,
+  "scripts": { "build": "tsc -p tsconfig.json", "test": "npm run build && node tests/reservation.test.js" }
+}
