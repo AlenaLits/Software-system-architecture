@@ -1,0 +1,48 @@
+erDiagram
+    USERS ||--o{ RESERVATIONS : creates
+    USERS ||--o{ ORDERS : places
+    CONCERTS ||--|{ SEATS : contains
+    SEATS ||--o{ RESERVATIONS : history
+    SEATS ||--o| RESERVATIONS : active_reservation
+    RESERVATIONS ||--o| ORDERS : generates
+    ORDERS ||--o| TICKETS : issues
+    SEATS ||--o{ TICKETS : history
+
+    USERS {
+        uuid id PK "NOT NULL"
+        text email UK "NOT NULL"
+    }
+    CONCERTS {
+        uuid id PK "NOT NULL"
+        text title "NOT NULL"
+        timestamptz starts_at "NOT NULL"
+    }
+    SEATS {
+        uuid id PK "NOT NULL"
+        uuid concert_id FK "NOT NULL"
+        text row_label "NOT NULL"
+        int seat_number "NOT NULL"
+        text status "NOT NULL"
+        timestamptz reserved_until "NULL"
+        uuid active_reservation_id FK "NULL"
+        int version "NOT NULL"
+    }
+    RESERVATIONS {
+        uuid id PK "NOT NULL"
+        uuid seat_id FK "NOT NULL"
+        uuid buyer_id FK "NOT NULL"
+        timestamptz expires_at "NOT NULL"
+        text status "NOT NULL"
+    }
+    ORDERS {
+        uuid id PK "NOT NULL"
+        uuid buyer_id FK "NOT NULL"
+        uuid reservation_id FK,UK "NOT NULL"
+        text status "NOT NULL"
+    }
+    TICKETS {
+        uuid id PK "NOT NULL"
+        uuid order_id FK,UK "NOT NULL"
+        uuid seat_id FK "NOT NULL"
+        text status "NOT NULL"
+    }
